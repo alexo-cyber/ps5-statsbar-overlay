@@ -18,19 +18,25 @@ This is a modified version of
 - `HOT` appears next to the CPU temperature at 80 °C or higher.
 - Sensor, injection, hook and game detection code is unchanged.
 
+## Version
+
+**1.0** (release `v1.0.0`)
+
 ## Compatibility
 
 | System software | Status |
 |---|---|
 | 12.40 | Reported working on one PS5 |
+| 13.60 | Reported working |
 | Other versions | Not tested with this version |
 
 ## Usage
 
+**[Download the latest version from the Releases page](../../releases/latest)** (get `statsbar.elf`).
+
 1. Run your homebrew setup as usual.
-2. Download `statsbar.elf` from this repository's Releases page.
-3. Load it **once** per boot with your payload manager.
-4. Open a game. The line appears only while a game is running.
+2. Load `statsbar.elf` **once** per boot with your payload manager.
+3. Open a game. The line appears only while a game is running.
 
 Do not run it together with another overlay from this family (the original HUD, Common FPS,
 SimpleFPS or ps5-dualsense-overlay). To update, restart the console first.
