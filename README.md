@@ -2,6 +2,8 @@
 
 A one-line performance overlay at the top of the screen for a PlayStation 5 running homebrew.
 
+![Stats bar in a game (mockup)](statsbar-preview.png)
+
     FPS 60 | GPU 120 W 2230 MHz | CPU 45% (max 87%) 62 °C 3.50 GHz | SoC 58 °C 180 W | RAM 9.2/16 GB | FAN 35%
 
 *Example values.*
