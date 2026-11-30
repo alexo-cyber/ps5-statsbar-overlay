@@ -42,13 +42,20 @@ Adding the Media icon has not been tested on 13.x.
 
 1. Run your homebrew setup as usual. If an older version is running, restart the console first.
 2. Load `statsbar.elf` **once** per boot with your payload manager.
-3. The first time, the settings page opens in the console's browser.
+3. The settings page opens in the console's browser (after each restart, until you add the Media
+   icon).
 4. Open a game. The line appears only while a game is running.
 
 Do not run it together with another overlay from this family (the original HUD, Common FPS,
 SimpleFPS or ps5-dualsense-overlay).
 
 ## Settings
+
+**[How the settings page works, with screenshots](SETTINGS.md)**
+
+![Settings page with GPU and RAM switched off](docs/images/settings-switched-off.png)
+
+*Screenshot taken in a computer browser; it can look different on the console.*
 
 Switch **Whole bar**, **FPS**, **GPU**, **CPU**, **SoC**, **RAM** and **Fan** on or off. Changes
 appear in your game within a second and are saved for the next time.
