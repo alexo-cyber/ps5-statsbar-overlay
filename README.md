@@ -18,30 +18,62 @@ This is a modified version of
 - The performance panel and the controller display are replaced by one line of text.
 - CPU per-thread bars are summarised as the busiest thread (`max`).
 - `HOT` appears next to the CPU temperature at 80 °C or higher.
-- Sensor, injection, hook and game detection code is unchanged.
+- A settings page on the console switches parts of the line on or off (new in 1.1).
+- Sensor, injection and hook code is unchanged. Game detection only gained one exception, so the
+  Stats Bar app is not treated as a game.
 
 ## Version
 
-**1.0** (release `v1.0.0`)
+**1.1** (release `v1.1.0`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Compatibility
 
-| System software | Status |
-|---|---|
-| 12.40 | Reported working on one PS5 |
-| 13.60 | Reported working |
-| Other versions | Not tested with this version |
+| System software | 1.1 | 1.0 |
+|---|---|---|
+| 12.40 | Bar, settings page and saved choices reported working on one PS5 | Reported working on one PS5 |
+| 13.60 | Not tested | Reported working |
+| Other versions | Not tested | Not tested |
+
+Adding the Media icon has not been tested on 13.x.
 
 ## Usage
 
 **[Download the latest version from the Releases page](../../releases/latest)** (get `statsbar.elf`).
 
-1. Run your homebrew setup as usual.
+1. Run your homebrew setup as usual. If an older version is running, restart the console first.
 2. Load `statsbar.elf` **once** per boot with your payload manager.
-3. Open a game. The line appears only while a game is running.
+3. The first time, the settings page opens in the console's browser.
+4. Open a game. The line appears only while a game is running.
 
 Do not run it together with another overlay from this family (the original HUD, Common FPS,
-SimpleFPS or ps5-dualsense-overlay). To update, restart the console first.
+SimpleFPS or ps5-dualsense-overlay).
+
+## Settings
+
+Switch **Whole bar**, **FPS**, **GPU**, **CPU**, **SoC**, **RAM** and **Fan** on or off. Changes
+appear in your game within a second and are saved for the next time.
+
+- To open the page again, load `statsbar.elf` a second time, or use the Media icon below.
+- The page is served by the console to itself (`127.0.0.1`, port 8095). Other devices on your network
+  cannot connect to it.
+- The page works only while `statsbar.elf` is running.
+
+### Media icon (optional)
+
+An icon under **Home → Media** opens the settings page. You add it yourself, once:
+
+1. On the settings page choose **Add Media icon**.
+2. Read the warning and take a photo of the folder list.
+3. Choose **Yes, add the icon**, wait a moment, then look under **Home → Media** for **Stats Bar**.
+
+To add it, the console has to rescan its whole app folder, so another folder there could get an icon
+too. Read [Unknown icons](UNINSTALL.md#unknown-icons) first. The bar and settings page work without
+the icon.
+
+## Uninstall
+
+See **[UNINSTALL.md](UNINSTALL.md)**: stop the bar, delete the icon and the ELF, remove leftover
+files, and what to do if unknown icons appear.
 
 ## Notes
 

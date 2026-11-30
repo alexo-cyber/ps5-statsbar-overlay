@@ -50,12 +50,21 @@ if(COMMON_FPS_BUILD_TESTS)
 endif()
 
 if(COMMON_FPS_BUILD_TESTS)
+    add_executable(common_fps_settings_tests
+        tests/test_stats_settings.cpp
+    )
+    target_include_directories(common_fps_settings_tests PRIVATE include)
+    add_test(NAME common_fps_settings_tests COMMAND common_fps_settings_tests)
+endif()
+
+if(COMMON_FPS_BUILD_TESTS)
     # These tests use assert(), including calls inside assertions. Keep the
     # checks active in Release builds used by CI.
     foreach(common_fps_test_target IN ITEMS
             common_fps_tests
             common_fps_v1_parity_tests
-            common_fps_autoload_tests)
+            common_fps_autoload_tests
+            common_fps_settings_tests)
         if(MSVC)
             target_compile_options(${common_fps_test_target} PRIVATE /UNDEBUG)
         else()

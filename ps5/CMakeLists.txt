@@ -101,6 +101,28 @@ add_custom_command(
     VERBATIM
 )
 
+# Embed the Media icon files.
+set(SETTINGS_ASSET_CPPS)
+foreach(asset IN ITEMS "param.json:statsbar_param_json" "icon0.png:statsbar_icon_png")
+    string(REPLACE ":" ";" asset "${asset}")
+    list(GET asset 0 asset_file)
+    list(GET asset 1 asset_symbol)
+    set(asset_cpp "${GENERATED_DIR}/${asset_symbol}.cpp")
+    add_custom_command(
+        OUTPUT "${asset_cpp}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${GENERATED_DIR}"
+        COMMAND python3
+                "${ROOT}/tools/embed_binary.py"
+                "${ROOT}/assets/settings_ui/${asset_file}"
+                "${asset_cpp}" "${asset_symbol}"
+        DEPENDS
+            "${ROOT}/assets/settings_ui/${asset_file}"
+            "${ROOT}/tools/embed_binary.py"
+        VERBATIM
+    )
+    list(APPEND SETTINGS_ASSET_CPPS "${asset_cpp}")
+endforeach()
+
 # ------------------------------------------------------------------
 # Controller/plugin ELF.
 # ------------------------------------------------------------------
@@ -130,6 +152,11 @@ target_sources(common_fps_controller PRIVATE
     "${ROOT}/src/ps5/stable_sampler/proc_rw_v960.cpp"
     "${ROOT}/src/ps5/stable_sampler/videoout_module.cpp"
     "${SHELLUI_BLOB_CPP}"
+    "${ROOT}/src/ps5/settings_ui/settings_ui.cpp"
+    "${ROOT}/src/ps5/settings_ui/web_server.cpp"
+    "${ROOT}/src/ps5/settings_ui/media_icon.cpp"
+    "${ROOT}/src/ps5/settings_ui/system.cpp"
+    ${SETTINGS_ASSET_CPPS}
 )
 
 target_compile_definitions(common_fps_controller PRIVATE

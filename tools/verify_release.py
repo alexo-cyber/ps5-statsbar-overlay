@@ -1,6 +1,7 @@
 # ps5-hud-dualsense-overlay - release artifact verifier
 # Copyright (C) 2026 erickdavestech
 # Modified 2026-11-27: checks match the one-line stats bar.
+# Modified 2026-11-30: checks the settings page.
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pathlib
 import sys
@@ -29,6 +30,7 @@ def main() -> int:
         (b"renderer_injection=deferred_until_game" in elf, "deferred renderer injection marker missing"),
         (b"game_gate=process_present_stable_3s" in elf, "stable game-process gate missing"),
         (b"statsbar overlay ready" in renderer, "stats bar renderer missing"),
+        (b"Choose what the bar shows" in elf, "settings page missing"),
         (b"file:///data" not in renderer, "renderer references /data, which hard-hangs SceShellUI"),
     ]
 

@@ -6,18 +6,19 @@ import sys
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print(f"usage: {sys.argv[0]} INPUT OUTPUT.cpp", file=sys.stderr)
+    if len(sys.argv) not in (3, 4):
+        print(f"usage: {sys.argv[0]} INPUT OUTPUT.cpp [SYMBOL]", file=sys.stderr)
         return 2
 
     src = Path(sys.argv[1])
     dst = Path(sys.argv[2])
+    symbol = sys.argv[3] if len(sys.argv) == 4 else "commonfps_shellui_elf"
     data = src.read_bytes()
 
     dst.parent.mkdir(parents=True, exist_ok=True)
     with dst.open("w", encoding="utf-8", newline="\n") as out:
         out.write("#include <cstddef>\n#include <cstdint>\n\n")
-        out.write("extern const std::uint8_t commonfps_shellui_elf[] = {\n")
+        out.write(f"extern const std::uint8_t {symbol}[] = {{\n")
         for offset in range(0, len(data), 16):
             chunk = data[offset:offset + 16]
             out.write("    ")
@@ -25,7 +26,7 @@ def main() -> int:
             out.write(",\n")
         out.write("};\n\n")
         out.write(
-            f"extern const std::size_t commonfps_shellui_elf_size = {len(data)}u;\n"
+            f"extern const std::size_t {symbol}_size = {len(data)}u;\n"
         )
 
     return 0

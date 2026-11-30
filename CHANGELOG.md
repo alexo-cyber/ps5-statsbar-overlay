@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Stats Bar 1.1.0] - 2026-11-30
+
+### Added
+
+- Settings page served by the console itself (127.0.0.1, port 8095) to show or hide FPS, GPU, CPU,
+  SoC, RAM, fan or the whole bar. Choices are saved in `/data/statsbar_settings.txt`.
+- Optional "Stats Bar" icon in the Media tab, added from the settings page after confirmation. On
+  firmware 12.40 this rescans the whole app folder (`/user/app`).
+- Loading the payload a second time reopens the settings page.
+- Instructions for removing the bar, icon and files, and for unknown icons (`UNINSTALL.md`).
+
+### Changed
+
+- Telemetry packet version 4 carries the hidden parts to the renderer. Restart the console before
+  switching from 1.0.
+- The settings app (`SBAR00001`) is not treated as a game.
+
 ## [Stats Bar 1.0.0] - 2026-11-29
 
 Modified from ps5-hud-dualsense-overlay.

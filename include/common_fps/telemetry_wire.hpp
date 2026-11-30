@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 erickdavestech
+ * Modified 2026-11-30: version 4 adds the "hidden" stats bar setting.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -11,7 +12,7 @@
 namespace common_fps {
 
 inline constexpr std::uint32_t kTelemetryMagic = 0x4C544650;
-inline constexpr std::uint16_t kTelemetryVersion = 3;
+inline constexpr std::uint16_t kTelemetryVersion = 4;
 inline constexpr int kTelemetryLanes = 16;
 inline constexpr std::uint8_t kLaneUnknown = 0xff;
 
@@ -50,9 +51,10 @@ struct TelemetryPacket {
     std::uint32_t ram_used_mb = 0;
     std::uint32_t ram_total_mb = 0;
     char soc_name[24]{};
+    std::uint32_t hidden = 0; /* kHide* bits from settings.hpp */
 };
 #pragma pack(pop)
 
-static_assert(sizeof(TelemetryPacket) == 96, "TelemetryPacket layout changed");
+static_assert(sizeof(TelemetryPacket) == 100, "TelemetryPacket layout changed");
 
 } // namespace common_fps

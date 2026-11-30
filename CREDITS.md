@@ -11,6 +11,15 @@ This repository is a modified version of **ps5-hud-dualsense-overlay** by **eric
 November 2026: the panel and controller display were replaced by a one-line stats bar. The sections
 below are carried over from that project, where "this project" refers to it.
 
+The settings page and Media icon added in 1.1 also build on:
+
+- **ps5-browser-app** — **kvnhrt** — https://github.com/kvnhrt/ps5-browser-app — GPL-3.0. The icon
+  installation is adapted from it.
+- **ps5-web-file-manager** — **owendswang** — https://github.com/owendswang/ps5-web-file-manager.
+  Reference for the "install all" call and a locally served Media app.
+- The `browser` and `install_app` samples of the **PS5 payload SDK** by John Törnblom, used as
+  references for opening the browser and loading the installer.
+
 ## Upstream code
 
 - **Common FPS for PS5** — **porhe911**

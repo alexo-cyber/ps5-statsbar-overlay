@@ -1,12 +1,14 @@
 /*
  * One-line text form of the performance telemetry.
  * Added 2026-11-27. Value formats follow the performance panel by erickdavestech.
+ * Modified 2026-11-30: parts can be hidden.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 #pragma once
 
+#include "common_fps/settings.hpp"
 #include "common_fps/telemetry_wire.hpp"
 
 #include <cstddef>
@@ -17,7 +19,8 @@ namespace common_fps {
 inline constexpr std::size_t kStatsLineSize = 224;
 inline constexpr int kHotCelsius = 80;
 
-/* A reading that is not valid is shown as "--". */
+/* A reading that is not valid is shown as "--". Parts named in t.hidden are
+ * left out; if nothing is left, the line is a single space. */
 inline void format_stats_line(const TelemetryPacket& t, char* out,
                               std::size_t size) {
     char fps[12] = "--", gpu_w[12] = "--", gpu_clk[16] = "--";
@@ -66,11 +69,34 @@ inline void format_stats_line(const TelemetryPacket& t, char* out,
         std::snprintf(fan, sizeof fan, "%u%%",
                       (t.fan_duty_raw * 100u + 512u) / 1024u);
 
-    std::snprintf(out, size,
-                  "FPS %s | GPU %s %s | CPU %s (max %s) %s %s | "
-                  "SoC %s %s | RAM %s | FAN %s",
-                  fps, gpu_w, gpu_clk, load, peak, cpu_t, cpu_clk, soc_t, apu_w,
-                  ram, fan);
+    char gpu[40], cpu[80], soc[48], ram_part[40], fan_part[20], fps_part[20];
+    std::snprintf(fps_part, sizeof fps_part, "FPS %s", fps);
+    std::snprintf(gpu, sizeof gpu, "GPU %s %s", gpu_w, gpu_clk);
+    std::snprintf(cpu, sizeof cpu, "CPU %s (max %s) %s %s", load, peak, cpu_t,
+                  cpu_clk);
+    std::snprintf(soc, sizeof soc, "SoC %s %s", soc_t, apu_w);
+    std::snprintf(ram_part, sizeof ram_part, "RAM %s", ram);
+    std::snprintf(fan_part, sizeof fan_part, "FAN %s", fan);
+
+    const struct {
+        std::uint32_t bit;
+        const char* text;
+    } parts[] = {{kHideFps, fps_part}, {kHideGpu, gpu},      {kHideCpu, cpu},
+                 {kHideSoc, soc},      {kHideRam, ram_part}, {kHideFan, fan_part}};
+
+    std::size_t used = 0;
+    if (!(t.hidden & kHideBar)) {
+        for (const auto& part : parts) {
+            if ((t.hidden & part.bit) || used >= size)
+                continue;
+            const int n = std::snprintf(out + used, size - used, "%s%s",
+                                        used ? " | " : "", part.text);
+            if (n > 0)
+                used += static_cast<std::size_t>(n);
+        }
+    }
+    if (used == 0)
+        std::snprintf(out, size, " ");
 }
 
 } // namespace common_fps

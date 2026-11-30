@@ -4,6 +4,7 @@
  * Modifications Copyright (C) 2026 khalifa007 (SimpleFPS)
  * Modifications Copyright (C) 2026 erickdavestech
  * Modified 2026-11-27: panel replaced by a one-line stats bar.
+ * Modified 2026-11-30: stats bar parts can be hidden from the settings page.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -1164,6 +1165,8 @@ std::uint64_t g_temp_applied_seq = 0;
 int g_frames_since_tele = 0;
 int g_build_failures = 0;
 char g_shown_text[kStatsLineSize]{};
+/* Last received setting, kept for when telemetry stops arriving. */
+std::uint32_t g_hidden = 0;
 
 void release_temp_widgets(MonoObject* root) {
     remove_and_release_handle(root, g_temp_text);
@@ -1180,7 +1183,7 @@ bool add_temp_label(MonoObject* root, const char* id, std::uint32_t& handle,
     if (old)
         remove_child(root, old);
     MonoObject* label =
-        create_label(id, x, y, "--", font, 0, shade, shade, shade, 1.0f);
+        create_label(id, x, y, " ", font, 0, shade, shade, shade, 1.0f);
     if (!label || !append_child(root, label))
         return false;
     return replace_managed_handle(handle, label);
@@ -1250,10 +1253,13 @@ void draw_stats_bar() {
         pthread_mutex_unlock(&g_tele_lock);
         g_temp_applied_seq = seq;
         g_frames_since_tele = 0;
+        g_hidden = t.hidden;
         show_stats(t);
     } else if (g_frames_since_tele < kTeleStaleFrames &&
                ++g_frames_since_tele == kTeleStaleFrames) {
-        show_stats(TelemetryPacket{});
+        TelemetryPacket stale{};
+        stale.hidden = g_hidden;
+        show_stats(stale);
     }
 }
 

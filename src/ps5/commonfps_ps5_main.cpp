@@ -2,15 +2,18 @@
  * Common FPS for PS5
  * Copyright (C) 2026 porhe911
  * Modifications Copyright (C) 2026 erickdavestech
+ * Modified 2026-11-30: settings page, Media icon and hidden stats bar parts.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 #include "perf_telemetry.hpp"
+#include "settings_ui/settings_ui.hpp"
 #include "shellui_injector.hpp"
 #include "state_sender.hpp"
 
 #include <cerrno>
+#include <csignal>
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
@@ -146,7 +149,8 @@ public:
                                std::memcmp(comm, kGameName, sizeof(kGameName)) == 0) {
                         app_info_t info{};
                         if (sceKernelGetAppInfo(pid, &info) == 0 && info.title_id[0] &&
-                            std::strncmp(info.title_id, "NPXS", 4) != 0) {
+                            std::strncmp(info.title_id, "NPXS", 4) != 0 &&
+                            !common_fps::ps5::is_settings_title(info.title_id)) {
                             result.game = pid;
                             std::snprintf(result.title, sizeof(result.title), "%.13s",
                                           info.title_id);
@@ -216,9 +220,10 @@ void write_ready_record(const ProcessScan& first) noexcept {
     (void)close(fd);
 }
 
-[[noreturn]] void run_tracked_worker() noexcept {
+[[noreturn]] void run_tracked_worker(common_fps::ps5::SettingsUi& ui) noexcept {
     ProcessScanner scanner;
     write_ready_record(scanner.scan());
+    ui.announce();
 
     common_fps::ps5::StateSender sender;
     common_fps::ps5::PerfTelemetry telemetry;
@@ -257,15 +262,27 @@ void write_ready_record(const ProcessScan& first) noexcept {
         }
 
         telemetry.set_game(game_ready ? game.pid : -1);
-        if (telemetry.tick(now) && renderer_online)
-            (void)sender.send(telemetry.packet());
+        if (telemetry.tick(now) && renderer_online) {
+            common_fps::TelemetryPacket packet = telemetry.packet();
+            packet.hidden = ui.hidden();
+            (void)sender.send(packet);
+        }
 
-        usleep(kLoopSleepUs);
+        /* Waits for the loop interval, answering the settings page meanwhile. */
+        ui.wait(kLoopSleepUs);
     }
 }
 
 } // namespace
 
 extern "C" int main() {
-    run_tracked_worker();
+    /* A browser closing a connection early must not end the payload. */
+    std::signal(SIGPIPE, SIG_IGN);
+
+    static common_fps::ps5::SettingsUi ui;
+    if (ui.start() == common_fps::ps5::SettingsUi::Start::AlreadyRunning) {
+        ui.reopen_page();
+        return 0;
+    }
+    run_tracked_worker(ui);
 }
